@@ -1,10 +1,10 @@
 {
   "files": {
-    "main.css": "/task-manager/static/css/main.3604a5a4.css",
-    "main.js": "/task-manager/static/js/main.10475e21.js",
-    "index.html": "/task-manager/index.html",
-    "main.3604a5a4.css.map": "/task-manager/static/css/main.3604a5a4.css.map",
-    "main.10475e21.js.map": "/task-manager/static/js/main.10475e21.js.map"
+    "main.css": "/listorry-app/static/css/main.3604a5a4.css",
+    "main.js": "/listorry-app/static/js/main.10475e21.js",
+    "index.html": "/listorry-app/index.html",
+    "main.3604a5a4.css.map": "/listorry-app/static/css/main.3604a5a4.css.map",
+    "main.10475e21.js.map": "/listorry-app/static/js/main.10475e21.js.map"
   },
   "entrypoints": [
     "static/css/main.3604a5a4.css",
