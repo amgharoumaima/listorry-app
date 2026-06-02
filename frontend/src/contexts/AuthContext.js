@@ -1,8 +1,12 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import { Preferences } from '@capacitor/preferences';
 
-const API = 'http://localhost:5000/api';
+const API = process.env.REACT_APP_API_URL
+  ? `${process.env.REACT_APP_API_URL}/api`
+  : "https://spotter-cane-zebra.ngrok-free.dev/api";
+
 const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
@@ -13,22 +17,26 @@ export const AuthProvider = ({ children }) => {
   const { i18n } = useTranslation();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-    if (token && userData) {
-      setUser(JSON.parse(userData));
-      const lang = JSON.parse(userData).langue || 'fr';
-      i18n.changeLanguage(lang);
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    }
-    setLoading(false);
+    const loadUser = async () => {
+      const { value: token } = await Preferences.get({ key: 'token' });
+      const { value: userData } = await Preferences.get({ key: 'user' });
+      if (token && userData) {
+        setUser(JSON.parse(userData));
+        const lang = JSON.parse(userData).langue || 'fr';
+        i18n.changeLanguage(lang);
+        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      }
+      setLoading(false);
+    };
+    loadUser();
   }, [i18n]);
 
   const login = async (email, password) => {
-    const res = await axios.post(`${API}/auth/login`, { email, password });
+    const url = `${API}/auth/login`;
+    const res = await axios.post(url, { email, password });
     const { token, user } = res.data;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
+    await Preferences.set({ key: 'token', value: token });
+    await Preferences.set({ key: 'user', value: JSON.stringify(user) });
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     setUser(user);
     i18n.changeLanguage(user.langue || 'fr');
@@ -36,19 +44,20 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (data) => {
-    const res = await axios.post(`${API}/auth/register`, data);
+    const url = `${API}/auth/register`;
+    const res = await axios.post(url, data);
     const { token, user } = res.data;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
+    await Preferences.set({ key: 'token', value: token });
+    await Preferences.set({ key: 'user', value: JSON.stringify(user) });
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
     setUser(user);
     i18n.changeLanguage(user.langue || 'fr');
     return user;
   };
 
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+  const logout = async () => {
+    await Preferences.remove({ key: 'token' });
+    await Preferences.remove({ key: 'user' });
     delete axios.defaults.headers.common['Authorization'];
     setUser(null);
   };
@@ -56,7 +65,7 @@ export const AuthProvider = ({ children }) => {
   const updateProfile = async (data) => {
     const res = await axios.put(`${API}/user/profile`, data);
     const updated = { ...user, ...data };
-    localStorage.setItem('user', JSON.stringify(updated));
+    await Preferences.set({ key: 'user', value: JSON.stringify(updated) });
     setUser(updated);
     if (data.langue) i18n.changeLanguage(data.langue);
     return res.data;

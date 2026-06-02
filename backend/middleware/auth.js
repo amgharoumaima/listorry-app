@@ -8,6 +8,7 @@ module.exports = (req, res, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log('Decoded userId from token:', decoded.userId); // ← ADD THIS LINE
     req.userId = decoded.userId;
     next();
   } catch (err) {

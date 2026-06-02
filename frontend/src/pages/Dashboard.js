@@ -1,32 +1,45 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
-import { useTranslation } from 'react-i18next';
+import api from '../api';
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { t } = useTranslation();
   const [stats, setStats] = useState({ en_cours: 0, terminees: 0, en_attente: 0 });
 
+  const fetchStats = async () => {
+    try {
+      const res = await api.get('/tasks/stats');
+      console.log('Stats:', res.data);
+      setStats(res.data);
+    } catch (err) {
+      console.error('Stats error:', err);
+    }
+  };
+
   useEffect(() => {
-    axios.get('http://localhost:5000/api/tasks/stats')
-      .then(res => setStats(res.data))
-      .catch(err => console.error(err));
+    fetchStats();
+
+    const refresh = () => fetchStats();
+    window.addEventListener('taskUpdated', refresh);
+
+    return () => {
+      window.removeEventListener('taskUpdated', refresh);
+    };
   }, []);
 
   return (
     <div className="container">
-      <h1>Bienvenue {user?.prenom} {user?.nom}</h1>
+      <h1>Welcome {user?.prenom} {user?.nom}</h1>
       <div className="grid-2">
         <div className="card">
-          <h3>{t('tasks')}</h3>
-          <p>📋 En cours : {stats.en_cours || 0}</p>
-          <p>✅ Terminées : {stats.terminees || 0}</p>
-          <p>⏳ En attente : {stats.en_attente || 0}</p>
+          <h3>Tasks</h3>
+          <p>📋 In Progress: {stats.en_cours || 0}</p>
+          <p>✅ Completed: {stats.terminees || 0}</p>
+          <p>⏳ Pending: {stats.en_attente || 0}</p>
         </div>
         <div className="card">
-          <h3>Actions rapides</h3>
-          <button onClick={() => window.location.href='/tasks'}>➕ {t('create_task')}</button>
+          <h3>Quick Actions</h3>
+          <button onClick={() => window.location.href = '/tasks'}>➕ Create Task</button>
         </div>
       </div>
     </div>

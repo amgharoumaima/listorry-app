@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { Pie } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import api from '../api';
+
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export default function Statistics() {
@@ -10,8 +11,16 @@ export default function Statistics() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/tasks/stats')
-      .then(res => setStats(res.data));
+    const fetchStats = async () => {
+      try {
+        const res = await api.get('/tasks/stats');
+        setStats(res.data);
+      } catch (err) {
+        console.error('Erreur stats', err);
+        alert('Erreur chargement statistiques : ' + (err.response?.status || err.message));
+      }
+    };
+    fetchStats();
   }, []);
 
   const data = {
